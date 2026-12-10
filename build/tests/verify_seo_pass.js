@@ -447,7 +447,89 @@ async function main() {
       if (prev !== '/chapter-2-guardrails/') fail(`chapter-3 prev = ${prev}`);
       else if (next !== '/chapter-4-six-phase-loop/') fail(`chapter-3 next = ${next}`);
       else ok('chapter-3 prev/next correct');
+
+      for (const prefix of EXPECT_RO ? ['', '/ro'] : ['']) {
+        const start = `${baseUrl}${prefix}/chapter-3-bottleneck-moved/`;
+        await page.goto(start);
+        try {
+          await page.keyboard.press('ArrowRight');
+          await page.waitForURL(`${baseUrl}${prefix}/chapter-4-six-phase-loop/`, { timeout: 2000 });
+          await page.keyboard.press('ArrowLeft');
+          await page.waitForURL(start, { timeout: 2000 });
+          ok(`${prefix || '/'}: chapter arrow keys follow the localized links`);
+        } catch {
+          fail(`${prefix || '/'}: chapter arrow keys did not navigate (${page.url()})`);
+        }
+      }
       await ctx.close();
+    }
+
+    // The mobile contents drawer must be reachable only when opened.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+      const page = await ctx.newPage();
+      await page.goto(`${baseUrl}/chapter-3-bottleneck-moved/`);
+      const menu = page.locator('#menuToggle');
+      const sidebar = page.locator('#sidebar');
+      const drawerState = () => sidebar.evaluate(el => ({
+        inert: el.inert,
+        focusInside: el.contains(document.activeElement),
+      }));
+
+      if (await menu.getAttribute('aria-controls') !== 'sidebar' ||
+          await menu.getAttribute('aria-expanded') !== 'false' || !(await drawerState()).inert) {
+        fail('mobile contents: closed drawer is still keyboard-accessible or has incorrect ARIA');
+      }
+      await menu.press('Enter');
+      if (await menu.getAttribute('aria-expanded') !== 'true' || (await drawerState()).inert ||
+          !(await drawerState()).focusInside) {
+        fail('mobile contents: opening the drawer did not expose and focus it');
+      }
+      await page.keyboard.press('Escape');
+      if (await menu.getAttribute('aria-expanded') !== 'false' || !(await drawerState()).inert ||
+          !(await menu.evaluate(el => document.activeElement === el))) {
+        fail('mobile contents: Escape did not close the drawer and restore focus');
+      } else ok('mobile contents: Escape closes the drawer and restores focus');
+
+      await menu.press('Enter');
+      await sidebar.locator('a[href]').last().press('Tab');
+      const afterTab = await drawerState();
+      if (await menu.getAttribute('aria-expanded') !== 'false' || !afterTab.inert ||
+          afterTab.focusInside || await menu.evaluate(el => document.activeElement === el)) {
+        fail('mobile contents: tabbing out did not dismiss the drawer while preserving focus');
+      } else ok('mobile contents: tabbing out dismisses the drawer while preserving focus');
+      await ctx.close();
+    }
+
+    // The unlisted keynote offers destinations on the closing slide and a static PDF fallback.
+    {
+      const talkPath = '/talks/i-love-tech-2026/';
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+      const page = await ctx.newPage();
+      await page.goto(`${baseUrl}${talkPath}#21`);
+      for (const [label, href] of [
+        [/field manual/i, '/'],
+        [/let.s talk ai/i, 'https://lets-talk-ai.ro/'],
+        [/linkedin/i, 'https://www.linkedin.com/in/mihaicvasnievschi/'],
+        [/slides \(pdf\)/i, 'deck.pdf'],
+      ]) {
+        const link = page.getByRole('link', { name: label });
+        if (await link.count() !== 1 || await link.getAttribute('href') !== href) {
+          fail(`keynote: missing usable link to ${href}`);
+        } else ok(`keynote: exposes ${href}`);
+      }
+      await ctx.close();
+
+      const staticCtx = await browser.newContext({ javaScriptEnabled: false });
+      const staticPage = await staticCtx.newPage();
+      await staticPage.goto(`${baseUrl}${talkPath}`);
+      const pdfLink = staticPage.getByRole('link', { name: /slides \(pdf\)/i });
+      const pdf = await staticPage.request.head(`${baseUrl}${talkPath}deck.pdf`);
+      if (await pdfLink.count() !== 1 || await pdfLink.getAttribute('href') !== 'deck.pdf' ||
+          !pdf.ok() || pdf.headers()['content-type'] !== 'application/pdf') {
+        fail('keynote: no usable PDF fallback without JavaScript');
+      } else ok('keynote: PDF fallback works without JavaScript');
+      await staticCtx.close();
     }
 
     // Hash-redirect shim: /#chapter-7 navigates to /chapter-7-architecture-review/.
