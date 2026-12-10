@@ -99,20 +99,31 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;background:#000;overflow:hidden}
+
+html,body{height:100%;margin:0;background:#101215;color:#f1e8e2;font-family:Arial,sans-serif}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0;min-height:100dvh}
+#screen{position:relative;min-width:0;min-height:0;overflow:hidden;background:#0d0f11}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
 section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}
-section[hidden]{display:none!important}
-aside{display:none}
+section[hidden],dialog:not([open]){display:none!important}
+#stage aside{display:none}
 video{display:block}
-#notes{position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;padding:16px 24px;background:rgba(0,0,0,.88);color:#eee;font:20px/1.45 Arial,sans-serif;display:none}
-#count{position:fixed;right:12px;bottom:8px;color:#666;font:14px Arial,sans-serif}
-</style></head><body>
-<div id="stage">
-<section hidden id="cold-open" data-transition="fade" style="background:#15171a;color:#f1e8e2;font-family:'Rubik', Arial, sans-serif;padding:0;display:flex;align-items:center;justify-content:center">
-<video src="assets/cold-open-v3.mp4" poster="assets/cold-open-v3-poster.png" preload="auto" muted playsinline style="width:1920px;height:1080px;object-fit:contain"></video>
-<aside>(0:00) [The 21-second clip starts by itself; let it run, then pause 3 seconds.] Good morning. You might be wondering why I am showing you an Excel sheet. Well, it is not Excel. Three days ago this app did not exist. I did not type a line of its code: a coding agent built it from a conversation. I chose what it should do and checked what came back. By the end of this talk, I want you to have one project you actually want to start.</aside>
-</section>
+#caption{display:grid;place-items:center;min-height:clamp(7.5rem,16vh,10.5rem);padding:clamp(.65rem,1.8vw,1.2rem) max(1rem,env(safe-area-inset-left));background:#171a1e;border-top:1px solid #353d46;text-align:center}
+#caption p{max-width:62ch;font:600 clamp(1.02rem,2.1vw,1.85rem)/1.32 Arial,sans-serif;text-wrap:pretty}
+#controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem .7rem;padding:.65rem .75rem max(.65rem,env(safe-area-inset-bottom));background:#101215}
+#controls button,#notes button{min-height:44px;padding:.45rem .75rem;color:#f1e8e2;background:#20262c;border:1px solid #606d7a;border-radius:.35rem;font:600 .94rem Arial,sans-serif;cursor:pointer}
+#controls button:disabled{opacity:.5;cursor:default}
+#controls button:focus-visible,#notes button:focus-visible{outline:2px solid #4aef84;outline-offset:3px}
+#toggle{min-width:7rem}
+#count{min-width:4rem;text-align:center;color:#c2c8ce;font:600 .92rem Arial,sans-serif}
+#notes{margin:auto;max-width:min(44rem,94vw);max-height:85dvh;overflow:auto;padding:1.35rem;color:#f1e8e2;background:#171a1e;border:1px solid #606d7a;border-radius:.5rem;font:1rem/1.5 Arial,sans-serif}
+#notes::backdrop{background:#0009}
+#notes h2{margin-bottom:.75rem}
+#notes p{white-space:pre-line;margin-bottom:1.2rem}
+@media(max-height:500px){#caption{min-height:4rem;padding:.35rem .7rem}#caption p{font-size:clamp(.9rem,2vw,1.2rem)}#controls{padding:.25rem .4rem}#controls button{min-height:38px}}
 
+</style></head><body>
+<main id="screen" aria-label="Keynote slide"><div id="stage">
 <section hidden id="cover" data-transition="fade" style="background:#15171a;color:#f1e8e2;font-family:'Rubik', Arial, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;gap:64px">
 <div style="flex:1;display:flex;flex-direction:column;gap:40px">
 <img src="assets/logo-wordmark-white.png" alt="RO AI Labs" style="width:252px;height:72px;object-fit:contain">
@@ -125,6 +136,11 @@ video{display:block}
 <aside>(1:00) I’m Mihai. I wrote the free manual ship-it-with.ai, which accompanies this talk. [Pause for 2 seconds.]</aside>
 </section>
 
+<section hidden id="cold-open" data-transition="fade" style="background:#15171a;color:#f1e8e2;font-family:'Rubik', Arial, sans-serif;padding:0;display:flex;align-items:center;justify-content:center">
+<video src="assets/cold-open-v3.mp4" poster="assets/cold-open-v3-poster.png" preload="metadata" muted playsinline style="width:1920px;height:1080px;object-fit:contain"></video>
+<aside>(0:00) [The 21-second clip starts by itself; let it run, then pause 3 seconds.] Good morning. You might be wondering why I am showing you an Excel sheet. Well, it is not Excel. Three days ago this app did not exist. I did not type a line of its code: a coding agent built it from a conversation. I chose what it should do and checked what came back. By the end of this talk, I want you to have one project you actually want to start.</aside>
+</section>
+
 <section hidden id="intro" data-transition="fade" style="background:#15171a;color:#f1e8e2;font-family:'Rubik', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:row;align-items:center;gap:112px">
 <img src="assets/founder-portrait.jpg" alt="Mihai Cvasnievschi" style="width:520px;height:520px;object-fit:cover;border-radius:50%;border:6px solid #4aef84">
 <div style="flex:1;display:flex;flex-direction:column;gap:40px">
@@ -135,7 +151,7 @@ video{display:block}
 </div>
 <p style="font-size:44px;line-height:1.25">Founder of <span style="color:#4aef84">RO AI Labs</span></p>
 </div>
-<aside>(1:10) I’ve built software professionally for over twenty-five years, and AI systems for over ten. I’ve used computers for the past forty-two years and sold my first program at sixteen. I run RO AI Labs in Bucharest. Today I’ll show you how I build with AI and check the results. [Pause for 2 seconds.]</aside>
+<aside>(1:10) I’ve built software professionally for over twenty-five years, and AI systems for over ten. I’ve used computers for the past forty-two years and sold my first program at fifteen. I run RO AI Labs in Bucharest. Today I’ll show you how I build with AI and check the results. [Pause for 2 seconds.]</aside>
 </section>
 
 <section hidden id="question" data-transition="fade" style="background:#15171a;color:#f1e8e2;font-family:'Rubik', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;justify-content:center;gap:40px">
@@ -253,7 +269,7 @@ video{display:block}
 </section>
 
 <section hidden id="demo" data-transition="fade" style="background:#15171a;color:#f1e8e2;font-family:'Rubik', Arial, sans-serif;padding:0;display:flex;align-items:center;justify-content:center">
-<video src="assets/keynote-demo-share.mp4" poster="assets/demo-poster.png" preload="auto" muted playsinline style="width:1920px;height:1080px;object-fit:contain"></video>
+<video src="assets/keynote-demo-share.mp4" poster="assets/demo-poster.png" preload="metadata" muted playsinline style="width:1920px;height:1080px;object-fit:contain"></video>
 <aside>(9:25) [The 2:03 video starts by itself; the cues below are video time.] [0:00–0:04, title card; speak immediately.] Codex with Superpowers. [0:04–0:12, first human message: stay quiet.] [0:14, brief.] The brief includes worksheets, formulas and autosave. [0:28, brief review.] I keep the scope: no server, and tests plus a correct calculation define done. [0:36, design review.] A second reviewer checks the design. [0:41, the spec.] The spec says what to build. I read it before approving. [0:49–0:55, approval: stay quiet.] [0:57, the plan.] Review the plan before it runs. [1:04, execution.] Tests first, then code. Watch it work; stop it if it drifts. [1:14, review.] Read what it found: two bugs. Each gets a failing test first. [1:21, verification.] Thirty-eight tests pass. Check the proof. [1:30–1:38, final human reply: stay quiet.] [1:41, browser result.] Try it yourself: SUM gives sixty, then sixty-five after an input changes. [On the end card at about 1:58.] Forty-five minutes. Four human messages. [Let the video finish.] Whoever said an hour, you were closest. Excel is forty-one years old. This one is three days old. A prototype, written by an agent. [Pause 4 seconds.]</aside>
 </section>
 
@@ -397,26 +413,166 @@ video{display:block}
 <aside>(20:13) Thank you. We have time for questions. [Take questions as the remaining time allows, following the host’s cue.] If we don’t get to yours, let’s talk more on Wednesday at Let’s Talk AI, the monthly AI mixer I organize here in Bucharest: the fourth of November, from half past six in the evening, at Zăganu on Calea Victoriei. It is free; sign up at lets-talk-ai.ro. To stay in touch, scan the code to connect on LinkedIn. The manual is free too, in English and Romanian. Thank you. [Leave this slide up while people leave.]</aside>
 </section>
 
-</div>
-<div id="notes"></div><div id="count"></div>
+
+</div></main>
+<div id="caption" aria-label="Speaker subtitles"><p>How Agentic AI Coding Democratizes Application Development. Mihai Cvasnievschi, I Love Tech Bucharest.</p></div>
+<nav id="controls" aria-label="Keynote playback">
+<button id="prev" type="button">Previous</button><button id="toggle" type="button">Pause</button><button id="next" type="button">Next</button><span id="count" aria-label="Slide number"></span><button id="show-notes" type="button">Slide notes</button>
+</nav>
+<dialog id="notes" aria-labelledby="notes-title"><h2 id="notes-title">Speaker notes</h2><p id="notes-text"></p><form method="dialog"><button type="submit">Close notes</button></form></dialog>
 <script>
-const slides=[...document.querySelectorAll('#stage section')], notes=document.getElementById('notes'), count=document.getElementById('count');
-let i=0;
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
-function vid(){return slides[i].querySelector('video');}
-function show(n){const v=vid();if(v){v.pause();}i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.hidden=k!==i);
-  const a=slides[i].querySelector('aside');notes.textContent=a?a.textContent:'';count.textContent=(i+1)+' / '+slides.length;history.replaceState(null,'','#'+(i+1));
-  const w=vid();if(w){w.muted=true;w.currentTime=0;w.play().catch(()=>{});}}
-function next(){const v=vid();if(v&&v.paused&&!v.ended&&v.currentTime===0){v.play();return;}show(i+1);}
-function prev(){show(i-1);}
-addEventListener('keydown',e=>{
-  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();next();}
-  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(e.key)){e.preventDefault();prev();}
-  else if(e.key==='Home')show(0); else if(e.key==='End')show(slides.length-1);
-  else if(e.key==='n'||e.key==='N')notes.style.display=notes.style.display==='block'?'none':'block';
-  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
-});
-document.addEventListener('click',e=>{if(e.button===0)next();});
-document.addEventListener('contextmenu',e=>{e.preventDefault();prev();});
-addEventListener('resize',fit);addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1));fit();show((parseInt(location.hash.slice(1))||1)-1);
+(() => {
+  const slides=[...document.querySelectorAll('#stage section')];
+  const screen=document.getElementById('screen'),stage=document.getElementById('stage');
+  const caption=document.querySelector('#caption p'),notes=document.getElementById('notes');
+  const notesText=document.getElementById('notes-text'),toggle=document.getElementById('toggle');
+  const prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const spoken = {
+    cover: "Welcome to I Love Tech Bucharest. I'm Mihai Cvasnievschi. This talk is about what you can build with a coding agent, and how to check its work. The next clip shows a spreadsheet prototype an agent built from a conversation. Watch what happens when I change an input.",
+    qa: "This was the closing slide from I Love Tech Bucharest on 31 October 2026. For future Let’s Talk AI editions, visit lets-talk-ai.ro. The field manual is free in English and Romanian at ship-it-with.ai."
+  };
+  const cues = {
+    'cold-open': [
+      [0,"This looks like Excel, but it’s a spreadsheet prototype built by a coding agent."],
+      [5,"Mihai described what the app should do and checked what the agent built."],
+      [11,"Watch the spreadsheet respond as real values are entered."],
+      [16,"The prototype took three days overall. Later in the talk, you’ll see how he reviewed and tested the agent’s work."]
+    ],
+    demo: [
+      [0,"Now watch how Mihai steers the agent from brief to working prototype."],
+      [8,"First, give the agent a clear task and decide what would count as done."],
+      [14,"The brief includes worksheets, formulas and autosave."],
+      [28,"Keep the scope small: no server. Done means passing tests and a correct calculation."],
+      [36,"A second reviewer checks the design."],
+      [41,"Read the written specification before approving it."],
+      [50,"Approval comes after reviewing the design, not before."],
+      [57,"Review the implementation plan before it runs."],
+      [64,"Tests first, then code. Stop the agent if it drifts."],
+      [74,"Review finds two bugs. Each gets a failing test before the fix."],
+      [81,"Thirty-eight tests pass. Now check the result yourself."],
+      [90,"Passing tests are one piece of evidence. Try the app as a user would."],
+      [101,"Watch SUM: it reads 60, then changes to 65 after an input changes."],
+      [113,"This check confirms the expected recalculation. It does not prove the entire app is correct."],
+      [118,"The session shown took about 45 minutes and four human messages."]
+    ]
+  };
+  function words(s){return s.trim().split(/\s+/).filter(Boolean);}
+  function clean(s){return s.replace(/^\s*\(\d+:\d+\)\s*/,'').replace(/\[[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();}
+  function splitNotes(s){
+    const out=[];
+    const sentences=s.split(/(?<=[.!?])\s+/);
+    let group='';
+    for(const sentence of sentences){
+      const w=words(sentence);
+      if(!w.length)continue;
+      if(w.length>25){
+        if(group){out.push(group);group='';}
+        const chunks=Math.ceil(w.length/21), size=Math.ceil(w.length/chunks);
+        for(let i=0;i<w.length;i+=size)out.push(w.slice(i,i+size).join(' '));
+      }else if(group&&words(group).length+w.length>25){out.push(group);group=w.join(' ');}
+      else{group=[group,w.join(' ')].filter(Boolean).join(' ');}
+    }
+    if(group)out.push(group);
+    return out;
+  }
+  const timed=slides.map(slide=>{
+    const original=slide.querySelector('aside')?.textContent||'';
+    const read=spoken[slide.id]||clean(original);
+    if(cues[slide.id])return {cues:cues[slide.id],duration:slide.id==='demo'?125:23,transcript:cues[slide.id].map(x=>x[1]).join('\n\n')};
+    let t=0;
+    const c=splitNotes(read).map(line=>{const stamp=t;t+=Math.max(3,words(line).length/2.65+0.35);return [stamp,line];});
+    return {cues:c,duration:Math.max(t+1,6),transcript:read};
+  });
+  let index=0,elapsed=0,last=0,frame=0,playing=!reduced.matches,failed=false,notesResume=false,stall=0,mediaTime=0;
+  const video=()=>slides[index].querySelector('video');
+  function fit(){
+    const scale=Math.min(screen.clientWidth/1920,screen.clientHeight/1080);
+    stage.style.transform='translate(-50%,-50%) scale('+scale+')';
+  }
+  function paint(time){
+    const c=timed[index].cues;
+    let active=c[0]?.[1]||'';
+    for(const [stamp,copy] of c){if(time>=stamp)active=copy;else break;}
+    if(failed)active='Clip unavailable. '+active;
+    if(caption.textContent!==active)caption.textContent=active;
+  }
+  function controls(){
+    toggle.textContent=playing?'Pause':(index===slides.length-1 && elapsed>=timed[index].duration?'Watch again':'Play');
+    prev.disabled=index===0;next.disabled=index===slides.length-1;
+    count.textContent=(index+1)+' / '+slides.length;
+  }
+  function sync(){
+    cancelAnimationFrame(frame);last=0;
+    const v=video();
+    if(playing&&!document.hidden&&!notes.open){
+      if(v&&!failed&&!v.ended)v.play().catch(error=>{if(v===video()&&playing&&error.name!=='AbortError'){failed=true;paint(elapsed);}});
+      frame=requestAnimationFrame(tick);
+    }else if(v)v.pause();
+    controls();
+  }
+  function tick(now){
+    if(!playing||document.hidden||notes.open)return;
+    const v=video();
+    if(v&&!failed&&!v.ended){
+      if(last)stall+=Math.max(0,(now-last)/1000);
+      if(v.currentTime>mediaTime+.05){mediaTime=v.currentTime;stall=0;}
+      if(stall>18){failed=true;elapsed=v.currentTime;v.pause();}
+      paint(v.currentTime);
+    }else{
+      if(v&&!failed&&v.ended)elapsed=Math.max(elapsed,Math.min(v.duration||0,timed[index].duration-1.6));
+      if(last)elapsed+=Math.max(0,(now-last)/1000);
+      paint(elapsed);
+      if(elapsed>=timed[index].duration){
+        if(index<slides.length-1){show(index+1);return;}
+        playing=false;controls();return;
+      }
+    }
+    last=now;frame=requestAnimationFrame(tick);
+  }
+  function show(n){
+    cancelAnimationFrame(frame);
+    video()?.pause();
+    index=Math.max(0,Math.min(slides.length-1,n));elapsed=0;last=0;failed=false;stall=0;mediaTime=0;
+    slides.forEach((s,k)=>s.hidden=k!==index);
+    const v=video();
+    if(v){failed=Boolean(v.error);try{v.currentTime=0;}catch{}}
+    notesText.textContent=timed[index].transcript;
+    history.replaceState(null,'','#'+(index+1));
+    paint(0);sync();
+  }
+  for(const s of slides){
+    const v=s.querySelector('video');
+    if(v)v.addEventListener('error',()=>{if(v===video()){failed=true;paint(elapsed);}});
+  }
+  function playPause(){
+    if(!playing&&index===slides.length-1&&elapsed>=timed[index].duration){playing=true;show(0);return;}
+    playing=!playing;sync();
+  }
+  function step(n){show(index+n);}
+  function openNotes(){notesResume=playing;playing=false;notes.showModal();sync();}
+  toggle.addEventListener('click',playPause);
+  prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
+  document.getElementById('show-notes').addEventListener('click',openNotes);
+  notes.addEventListener('close',()=>{playing=notesResume;sync();});
+  addEventListener('keydown',e=>{
+    if(notes.open||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.key===' '&&/^(BUTTON|A)$/.test(e.target.tagName)))return;
+    if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();step(1);}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1);}
+    else if(e.key==='Home'){e.preventDefault();show(0);}
+    else if(e.key==='End'){e.preventDefault();show(slides.length-1);}
+    else if(e.key===' '){e.preventDefault();playPause();}
+    else if(e.key.toLowerCase()==='n')openNotes();
+    else if(e.key.toLowerCase()==='f'){
+      if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
+      else document.documentElement.requestFullscreen?.().catch(()=>{});
+    }
+  });
+  reduced.addEventListener('change',()=>{if(reduced.matches)playing=false;sync();});
+  document.addEventListener('visibilitychange',sync);
+  addEventListener('resize',fit);
+  if('ResizeObserver' in window)new ResizeObserver(fit).observe(screen);
+  addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1),10)||1)-1));
+  fit();show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
 </script></body></html>
