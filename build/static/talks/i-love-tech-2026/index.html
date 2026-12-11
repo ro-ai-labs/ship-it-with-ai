@@ -111,18 +111,25 @@ video{display:block}
 #caption{display:grid;place-items:center;min-height:clamp(7.5rem,16vh,10.5rem);padding:clamp(.65rem,1.8vw,1.2rem) max(1rem,env(safe-area-inset-left));background:#171a1e;border-top:1px solid #353d46;text-align:center}
 #caption p{max-width:62ch;font:600 clamp(1.02rem,2.1vw,1.85rem)/1.32 Arial,sans-serif;text-wrap:pretty}
 #controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem .7rem;padding:.65rem .75rem max(.65rem,env(safe-area-inset-bottom));background:#101215}
-#controls button,#notes button{min-height:44px;padding:.45rem .75rem;color:#f1e8e2;background:#20262c;border:1px solid #606d7a;border-radius:.35rem;font:600 .94rem Arial,sans-serif;cursor:pointer}
+#controls button,#notes button,.action-link{min-height:44px;padding:.45rem .75rem;color:#f1e8e2;background:#20262c;border:1px solid #606d7a;border-radius:.35rem;font:600 .94rem Arial,sans-serif;cursor:pointer}
+.action-link{display:inline-flex;align-items:center;text-underline-offset:.18em}
+#closing-links{display:flex;flex:0 0 100%;flex-wrap:wrap;justify-content:center;gap:.45rem .7rem}
+#closing-links[hidden]{display:none}
 #controls button:disabled{opacity:.5;cursor:default}
-#controls button:focus-visible,#notes button:focus-visible{outline:2px solid #4aef84;outline-offset:3px}
+#controls button:focus-visible,#notes button:focus-visible,.action-link:focus-visible{outline:2px solid #4aef84;outline-offset:3px}
 #toggle{min-width:7rem}
 #count{min-width:4rem;text-align:center;color:#c2c8ce;font:600 .92rem Arial,sans-serif}
+#deck-fallback{max-width:42rem;margin:auto;padding:clamp(1.25rem,5vw,3rem)}
+#deck-fallback h1{margin-bottom:1.2rem;font-size:clamp(1.5rem,5vw,2.5rem)}
 #notes{margin:auto;max-width:min(44rem,94vw);max-height:85dvh;overflow:auto;padding:1.35rem;color:#f1e8e2;background:#171a1e;border:1px solid #606d7a;border-radius:.5rem;font:1rem/1.5 Arial,sans-serif}
 #notes::backdrop{background:#0009}
 #notes h2{margin-bottom:.75rem}
 #notes p{white-space:pre-line;margin-bottom:1.2rem}
 @media(max-height:500px){#caption{min-height:4rem;padding:.35rem .7rem}#caption p{font-size:clamp(.9rem,2vw,1.2rem)}#controls{padding:.25rem .4rem}#controls button{min-height:38px}}
 
-</style></head><body>
+</style>
+<noscript><style>html,body{overflow:auto}body{display:block}#screen,#caption,#controls{display:none}</style></noscript>
+</head><body>
 <main id="screen" aria-label="Keynote slide"><div id="stage">
 <section hidden id="cover" data-transition="fade" style="background:#15171a;color:#f1e8e2;font-family:'Rubik', Arial, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;gap:64px">
 <div style="flex:1;display:flex;flex-direction:column;gap:40px">
@@ -418,7 +425,19 @@ video{display:block}
 <div id="caption" aria-label="Speaker subtitles"><p>How Agentic AI Coding Democratizes Application Development. Mihai Cvasnievschi, I Love Tech Bucharest.</p></div>
 <nav id="controls" aria-label="Keynote playback">
 <button id="prev" type="button">Previous</button><button id="toggle" type="button">Pause</button><button id="next" type="button">Next</button><span id="count" aria-label="Slide number"></span><button id="show-notes" type="button">Slide notes</button>
+<a class="action-link" href="deck.pdf">Slides (PDF)</a>
+<div id="closing-links" role="group" aria-label="Keynote resources" hidden>
+<a class="action-link" href="/">Field manual</a>
+<a class="action-link" href="https://lets-talk-ai.ro/">Let’s Talk AI</a>
+<a class="action-link" href="https://www.linkedin.com/in/mihaicvasnievschi/">LinkedIn</a>
+</div>
 </nav>
+<noscript>
+<main id="deck-fallback">
+<h1>How Agentic AI Coding Democratizes Application Development</h1>
+<a class="action-link" href="deck.pdf">Open the keynote slides (PDF)</a>
+</main>
+</noscript>
 <dialog id="notes" aria-labelledby="notes-title"><h2 id="notes-title">Speaker notes</h2><p id="notes-text"></p><form method="dialog"><button type="submit">Close notes</button></form></dialog>
 <script>
 (() => {
@@ -427,6 +446,7 @@ video{display:block}
   const caption=document.querySelector('#caption p'),notes=document.getElementById('notes');
   const notesText=document.getElementById('notes-text'),toggle=document.getElementById('toggle');
   const prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count');
+  const closingLinks=document.getElementById('closing-links');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const spoken = {
     cover: "Welcome to I Love Tech Bucharest. I'm Mihai Cvasnievschi. This talk is about what you can build with a coding agent, and how to check its work. The next clip shows a spreadsheet prototype an agent built from a conversation. Watch what happens when I change an input.",
@@ -535,6 +555,7 @@ video{display:block}
     video()?.pause();
     index=Math.max(0,Math.min(slides.length-1,n));elapsed=0;last=0;failed=false;stall=0;mediaTime=0;
     slides.forEach((s,k)=>s.hidden=k!==index);
+    closingLinks.hidden=slides[index].id!=='qa';
     const v=video();
     if(v){failed=Boolean(v.error);try{v.currentTime=0;}catch{}}
     notesText.textContent=timed[index].transcript;
