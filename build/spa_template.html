@@ -1536,12 +1536,17 @@
         background: var(--color-bg);
         border-right: 1px solid var(--color-border);
         padding: 80px 24px 24px;
+        visibility: hidden;
         transform: translateX(-100%);
-        transition: transform 0.25s ease;
-        z-index: 60;
+        transition: transform 0.25s ease, visibility 0s linear 0.25s;
+        z-index: 45;
         overflow-y: auto;
       }
-      .sidebar.open { transform: translateX(0); }
+      .sidebar.open {
+        visibility: visible;
+        transform: translateX(0);
+        transition-delay: 0s;
+      }
       .menu-toggle {
         display: inline-flex;
         align-items: center;
@@ -1978,7 +1983,7 @@
   <div class="progress" id="progress"></div>
 
   <header class="topbar">
-    <button class="topbar-btn menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+    <button class="topbar-btn menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
     <a href="#top" class="topbar-title">{{TITLE}}</a>
     <a class="topbar-byline" href="{{BYLINE_HREF}}">{{AUTHOR}}</a>
     <div class="topbar-actions">
@@ -2183,10 +2188,23 @@
         applyWidth(widths[(idx + 1) % widths.length]);
       });
 
-      // TOC collapse / expand (desktop only) with persistence
+      // Desktop TOC preference and mobile drawer availability share one sidebar.
       const tocCollapse = document.getElementById('tocCollapse');
       const tocRail = document.getElementById('tocRail');
-      const sidebarEl = document.getElementById('sidebar');
+      const sidebar = document.getElementById('sidebar');
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileToc = window.matchMedia('(max-width: 960px)');
+      function syncTocAvailability() {
+        const mobile = mobileToc.matches;
+        const open = mobile && sidebar.classList.contains('open');
+        const unavailable = mobile ? !open : root.getAttribute('data-toc') === 'collapsed';
+        menuToggle.setAttribute('aria-expanded', String(open));
+        if (unavailable && sidebar.contains(document.activeElement)) {
+          (mobile ? menuToggle : tocRail).focus({ preventScroll: true });
+        }
+        sidebar.inert = unavailable;
+        sidebar.setAttribute('aria-hidden', String(unavailable));
+      }
       function applyTocState(state) {
         const collapsed = state === 'collapsed';
         root.setAttribute('data-toc', collapsed ? 'collapsed' : 'expanded');
@@ -2194,14 +2212,31 @@
         tocCollapse.setAttribute('aria-label', collapsed ? 'Show contents' : 'Hide contents');
         tocRail.setAttribute('aria-expanded', String(!collapsed));
         tocRail.hidden = !collapsed;
-        sidebarEl.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
+        syncTocAvailability();
         localStorage.setItem('tocCollapsed', collapsed ? '1' : '0');
+      }
+      function setMobileTocOpen(open) {
+        if (!mobileToc.matches || sidebar.classList.contains('open') === open) return;
+        sidebar.classList.toggle('open', open);
+        syncTocAvailability();
+        if (open) sidebar.querySelector('a[href]')?.focus();
       }
       applyTocState(localStorage.getItem('tocCollapsed') === '1' ? 'collapsed' : 'expanded');
       tocCollapse.addEventListener('click', () => applyTocState('collapsed'));
       tocRail.addEventListener('click', () => {
         applyTocState('expanded');
         tocCollapse.focus();
+      });
+      menuToggle.addEventListener('click', () => setMobileTocOpen(!sidebar.classList.contains('open')));
+      sidebar.addEventListener('focusout', (event) => {
+        const nextFocus = event.relatedTarget;
+        if (nextFocus && nextFocus !== menuToggle && !sidebar.contains(nextFocus)) {
+          setMobileTocOpen(false);
+        }
+      });
+      mobileToc.addEventListener('change', () => {
+        sidebar.classList.remove('open');
+        syncTocAvailability();
       });
 
       // Copy buttons for <pre> and <blockquote> in the article
@@ -2518,14 +2553,10 @@
         }
       })();
 
-      // Mobile menu toggle
-      const sidebar = document.getElementById('sidebar');
-      const menuToggle = document.getElementById('menuToggle');
-      menuToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
       // Close sidebar on link click (mobile)
       sidebar.querySelectorAll('a').forEach(a => {
         a.addEventListener('click', () => {
-          if (window.innerWidth < 960) sidebar.classList.remove('open');
+          setMobileTocOpen(false);
         });
       });
       // TOC anchor clicks: take full control. Compute the absolute target
@@ -2557,6 +2588,8 @@
           const targetY = target.getBoundingClientRect().top + window.scrollY - SCROLL_TOP_OFFSET;
           window.scrollTo({ top: targetY, behavior: 'auto' });
           history.pushState(null, '', href);
+          target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
           // Reset suppression once scrolling settles. Prefer 'scrollend'
           // (modern), fall back to a safe timeout for older browsers.
           const settle = () => {
@@ -2670,8 +2703,9 @@
       function closeAllOverlays() {
         closeKbdOverlay();
         if (typeof window.closeSearch === 'function') window.closeSearch();
-        if (sidebar && sidebar.classList.contains('open')) sidebar.classList.remove('open');
+        setMobileTocOpen(false);
       }
+      const chapterNav = document.querySelector('.chapter-nav');
       const navAnchorIds = [
         'foreword', 'how-to-read-this-book', 'a-note-on-dated-claims',
         'scope-and-limits', 'cases-used-in-this-book', 'nine-seconds',
@@ -2682,7 +2716,13 @@
       ];
       const navTargets = navAnchorIds.map(id => document.getElementById(id)).filter(Boolean);
       function jumpToChapter(direction) {
-        if (!navTargets.length) return;
+        if (chapterNav) {
+          const link = chapterNav.querySelector(direction < 0 ? '.chapter-prev' : '.chapter-next');
+          if (!link) return false;
+          window.location.assign(link.href);
+          return true;
+        }
+        if (!navTargets.length) return false;
         const fromTop = window.scrollY + 120;
         let currentIdx = -1;
         for (let i = 0; i < navTargets.length; i++) {
@@ -2697,6 +2737,7 @@
           target.setAttribute('tabindex', '-1');
           target.focus({ preventScroll: true });
         }
+        return true;
       }
       function jumpToPosition(y) { window.scrollTo({ top: y, behavior: 'smooth' }); }
       document.addEventListener('keydown', (e) => {
@@ -2709,8 +2750,11 @@
           return;
         }
         if (kbdOverlay && !kbdOverlay.hidden) return;
-        if (e.key === 'ArrowLeft') { e.preventDefault(); jumpToChapter(-1); return; }
-        if (e.key === 'ArrowRight') { e.preventDefault(); jumpToChapter(1); return; }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          if (searchOverlayEl && !searchOverlayEl.hidden) return;
+          if (jumpToChapter(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault();
+          return;
+        }
         if (e.key === 'G') { e.preventDefault(); jumpToPosition(document.documentElement.scrollHeight); return; }
         if (e.key === 'g') {
           const now = Date.now();
